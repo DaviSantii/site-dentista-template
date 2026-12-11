@@ -10,7 +10,7 @@ async function canvasPintado(page: Page, seletor: string) {
   }, seletor);
 }
 
-test("topo segue a rolagem e o botão do fim é clicável", async ({ page }, info) => {
+test("topo carrega sem erros e o botão do fim é clicável", async ({ page }, info) => {
   const erros: string[] = [];
   page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
   page.on("pageerror", (e) => erros.push(e.message));
@@ -18,24 +18,25 @@ test("topo segue a rolagem e o botão do fim é clicável", async ({ page }, inf
   // o link abre numa aba nova; responde localmente para o teste não sair para a internet
   await page.context().route(/wa\.me|whatsapp\.com/, (r) => r.fulfill({ body: "ok" }));
   await page.goto("/");
-  const hero = page.locator("#topo");
-  await expect(hero).toHaveClass(/is-ready/, { timeout: 15000 });
-  await expect(page.locator("#topo h1")).toBeVisible();
-  await page.waitForTimeout(400);
+  await expect(page.locator("#topo")).toHaveClass(/is-ready/, { timeout: 15000 });
+  await expect(page.locator("#topo h2")).toBeVisible();
   expect(await canvasPintado(page, ".hero__canvas")).toBe(true);
 
-  const altura = await page.evaluate(() => document.querySelector<HTMLElement>("#topo")!.offsetHeight);
-  const tela = await page.evaluate(() => window.innerHeight);
-  for (const f of [0, 0.25, 0.47, 0.7]) {
-    await page.evaluate((y) => window.scrollTo(0, y), Math.round((altura - tela) * f));
-    await page.waitForTimeout(1200);
-    await page.screenshot({ path: `test-results/hero-${info.project.name}-${Math.round(f * 100)}.png` });
-  }
-
-  // no fim da rolagem do topo, o botão do WhatsApp está à vista e recebe o clique
-  await page.evaluate((y) => window.scrollTo(0, y), altura - tela);
+  // vai até a última frase: rolagem no computador, botão no celular
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(600);
+  const celular = info.project.name === "celular";
+  await page.evaluate((c) => {
+    const h = document.querySelector<HTMLElement>("#topo")!;
+    scrollTo(0, h.offsetTop + (c ? 0 : h.offsetHeight - innerHeight));
+  }, celular);
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: `test-results/hero-${info.project.name}-100.png` });
+  if (celular) {
+    for (let k = 0; k < 4; k++) {
+      await page.locator(".hero__avancar").click();
+      await page.waitForTimeout(1500);
+    }
+  }
   const cta = page.locator("#topo .beat--cta a");
   await expect(cta).toBeVisible();
   const [popup] = await Promise.all([page.context().waitForEvent("page", { timeout: 5000 }), cta.click({ noWaitAfter: true })]);
@@ -45,18 +46,24 @@ test("topo segue a rolagem e o botão do fim é clicável", async ({ page }, inf
   expect(erros).toEqual([]);
 });
 
-test("a imagem acompanha a rolagem suavizada, sem pular para o fim", async ({ page }) => {
+test("computador: a imagem acompanha a rolagem suavizada, sem pular para o fim", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
   await page.goto("/");
   await expect(page.locator("#topo")).toHaveClass(/is-ready/, { timeout: 15000 });
-  const altura = await page.evaluate(() => document.querySelector<HTMLElement>("#topo")!.offsetHeight);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(600);
   // um salto grande de rolagem: logo depois a frase final ainda não pode estar inteira
-  await page.evaluate((y) => window.scrollTo(0, y), altura);
+  const fim = await page.evaluate(() => {
+    const h = document.querySelector<HTMLElement>("#topo")!;
+    return h.offsetTop + h.offsetHeight - innerHeight;
+  });
+  await page.evaluate((y) => window.scrollTo(0, y), fim);
   await page.waitForTimeout(50);
-  const cedo = await page.locator("#topo .beat--cta").evaluate((el) => Number(getComputedStyle(el).opacity));
+  const opacidade = () => page.locator("#topo .beat--cta").evaluate((el) => Number(getComputedStyle(el).opacity));
+  const cedo = await opacidade();
   await page.waitForTimeout(1500);
-  const depois = await page.locator("#topo .beat--cta").evaluate((el) => Number(getComputedStyle(el).opacity));
   expect(cedo).toBeLessThan(1);
-  expect(depois).toBe(1);
+  expect(await opacidade()).toBe(1);
 });
 
 test("etapas animam a forma até o quadro de cada uma, nos dois sentidos", async ({ page }, info) => {
@@ -148,7 +155,7 @@ test("página inteira para conferência", async ({ page }, info) => {
     await page.waitForTimeout(60);
   }
   await page.waitForTimeout(1200);
-  for (const sec of ["#tratamentos", "#resultados", "#sobre", ".voices", "#unidades", ".final", ".footer"]) {
+  for (const sec of ["#tratamentos", "#resultados", "#sobre", ".voices", "#unidades", "#duvidas", ".final", ".footer"]) {
     await page.locator(sec).first().screenshot({ path: `test-results/secao-${info.project.name}-${sec.replace(/\W/g, "")}.png` });
   }
 });

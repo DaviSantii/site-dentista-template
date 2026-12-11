@@ -144,7 +144,7 @@ a {
 
 .section-head {
   padding: 0 var(--gutter);
-  margin-bottom: clamp(3rem, 7vw, 6rem);
+  margin-bottom: clamp(2.25rem, 5vw, 4rem);
 }
 
 .placeholder {
@@ -171,7 +171,7 @@ a {
   transition: background 0.4s var(--ease), border-color 0.4s var(--ease), padding 0.4s var(--ease);
   border-bottom: 1px solid transparent;
 }
-.topbar.is-solid {
+.topbar.is-solido {
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -410,7 +410,7 @@ a {
 /* faixa com parallax */
 .band {
   position: relative;
-  height: clamp(28rem, 90svh, 56rem);
+  height: clamp(20rem, 62svh, 40rem);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -585,7 +585,7 @@ a {
 
 /* resultados */
 .cases {
-  padding: clamp(6rem, 12vw, 10rem) 0 clamp(4rem, 8vw, 7rem);
+  padding: clamp(1rem, 3vw, 3rem) 0 clamp(4.5rem, 8vw, 7rem);
 }
 .section-sub {
   margin: 1.25rem 0 0;
@@ -633,7 +633,7 @@ a {
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: clamp(2.5rem, 6vw, 7rem);
   align-items: center;
-  padding: clamp(6rem, 12vw, 11rem) var(--gutter);
+  padding: clamp(5rem, 9vw, 8rem) var(--gutter);
 }
 .about__photo {
   margin: 0;
@@ -702,7 +702,7 @@ a {
 
 /* depoimentos */
 .voices {
-  padding: clamp(5rem, 10vw, 9rem) 0;
+  padding: clamp(4rem, 7vw, 6.5rem) 0;
   background: var(--surface);
 }
 .voices .section-head {
@@ -740,7 +740,7 @@ a {
 
 /* unidades */
 .units {
-  padding: clamp(6rem, 12vw, 10rem) 0;
+  padding: clamp(5rem, 9vw, 8rem) 0 clamp(3rem, 6vw, 5rem);
 }
 .units__grid {
   display: grid;
@@ -780,14 +780,15 @@ a {
   border-radius: 4px;
 }
 
-/* CTA final: fundo tirado do vídeo, sem o objeto; o doutor fica na borda esquerda e o texto à direita */
+/* CTA final: fundo tirado do vídeo, sem o objeto */
 .final {
   position: relative;
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
+  min-height: 72svh;
+  display: grid;
+  place-items: center;
   overflow: hidden;
+  text-align: center;
+  padding: 6rem var(--gutter);
   background: var(--video);
 }
 .final__bg {
@@ -806,36 +807,21 @@ a {
   z-index: 1;
   background: linear-gradient(to bottom, var(--bg), transparent);
 }
-.final__doctor {
-  position: absolute;
-  /* centro da metade esquerda, que fica vazia */
-  left: 25%;
-  transform: translateX(-50%);
-  bottom: 0;
-  /* a borda esquerda do recorte corta o braço: some num degradê */
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 14%);
-  z-index: 2;
-  width: auto;
-  height: min(86svh, 58rem);
-  max-width: 52vw;
-  object-fit: contain;
-  object-position: left bottom;
-}
 .final__content {
   position: relative;
   z-index: 3;
-  width: min(40rem, 48vw);
-  margin-right: var(--gutter);
-  padding: 6rem 0;
+  display: grid;
+  justify-items: center;
 }
 .final__title {
   margin: 0 0 1.5rem;
+  max-width: 14ch;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(2.8rem, 6vw, 6rem);
   line-height: 0.95;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 .final__title em {
   color: var(--accent);
@@ -881,33 +867,7 @@ a {
   opacity: 0.75;
 }
 
-/* botão flutuante de WhatsApp (só no celular) */
-.wa-float {
-  display: none;
-}
-
 @media (max-width: 900px) {
-  .topbar__nav {
-    display: none;
-  }
-  .topbar .btn--small {
-    display: none;
-  }
-  .wa-float {
-    position: fixed;
-    right: 1rem;
-    bottom: 1rem;
-    z-index: 60;
-    display: grid;
-    place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 50%;
-    background: var(--fg);
-    color: var(--light);
-    box-shadow: 0 10px 30px rgb(41 35 29 / 0.3);
-  }
-
   /* no celular o quadro fica no alto, desenhado pela largura, e o texto vai embaixo */
   .hero__sticky {
     background: var(--video-mobile);
@@ -1026,29 +986,6 @@ a {
   .footer {
     grid-template-columns: 1fr;
   }
-  /* no celular o texto fica no alto e o doutor embaixo, ainda na borda esquerda */
-  .final {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    min-height: 0;
-  }
-  .final__content {
-    order: -1;
-    width: auto;
-    margin: 0;
-    padding: 6rem var(--gutter) 0;
-  }
-  .final__doctor {
-    position: relative;
-    left: auto;
-    transform: none;
-    align-self: center;
-    height: auto;
-    width: 78vw;
-    max-width: 24rem;
-    margin-top: 1rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1082,4 +1019,241 @@ a {
   .process__still {
     transition: none;
   }
+}
+
+/* cabeçalho em pílula: no computador o trilho não existe para o layout; abaixo de 1100 px o nome fica
+   parado e só o trilho com as seções desliza para o lado */
+.topbar {
+  position: fixed;
+  inset: auto;
+  top: 0.9rem;
+  justify-content: flex-start;
+  left: 50%;
+  translate: -50% 0;
+  width: min(calc(100% - 2rem), 82rem);
+  gap: 1.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.3rem;
+  border: 0;
+  border-radius: 999px;
+}
+
+.topbar.is-solido {
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgb(30 40 51 / 0.08);
+}
+
+.topbar__trilho {
+  display: contents;
+}
+
+.topbar__nav a.is-ativo {
+  color: var(--fg);
+}
+
+@media (max-width: 1100px) {
+  .topbar {
+    gap: 0.35rem;
+    padding-right: 0;
+  }
+  .topbar__brand {
+    flex: 0 0 auto;
+  }
+  .topbar__role {
+    display: none;
+  }
+  .topbar__trilho {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0 1rem;
+    border-radius: 0 999px 999px 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1rem, #000 calc(100% - 1rem), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 1rem, #000 calc(100% - 1rem), transparent 100%);
+  }
+  .topbar__trilho::-webkit-scrollbar {
+    display: none;
+  }
+  .topbar__nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+  .topbar__nav,
+  .topbar .btn--small {
+    flex: 0 0 auto;
+  }
+  .topbar .btn--small {
+    margin-left: auto;
+  }
+  .topbar__nav a,
+  .topbar .btn--small {
+    white-space: nowrap;
+  }
+}
+
+
+/* o botão some ao sair do vídeo, senão aparece por trás da pílula */
+.hero__avancar {
+  transition: opacity 0.25s;
+}
+
+.hero--saiu .hero__avancar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+.topbar__nav a.is-ativo {
+  opacity: 1;
+}
+
+@media (max-width: 480px) {
+  .topbar__name {
+    font-size: 1.35rem;
+  }
+}
+
+/* botão que passa as frases do topo no celular */
+.hero__avancar {
+  display: none;
+}
+
+.hero.hero--botao,
+.hero--botao .hero__sticky {
+  height: var(--altura-tela, 100svh);
+}
+
+.hero--botao .hero__avancar {
+  position: absolute;
+  left: 1.25rem;
+  right: calc(1.25rem + 56px + 0.75rem);
+  bottom: 1.25rem;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--light);
+  font: 500 0.97rem var(--font-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero__avancar-conta {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+/* na última frase o botão fica vazado para não competir com o de agendar */
+.hero--botao .hero__avancar.is-ultima {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+.hero--botao .beat {
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: calc(1.25rem + 56px + 1.6rem);
+}
+
+/* bolinha do WhatsApp, visível desde a primeira tela */
+.wa-float {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 45;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--bg) 70%, transparent);
+  display: grid;
+  place-items: center;
+  background: var(--fg);
+  color: var(--light);
+  box-shadow: 0 8px 24px rgb(41 35 29 / 0.25);
+  transition: transform 0.25s, background 0.25s;
+}
+
+.wa-float:hover {
+  transform: scale(1.06);
+  background: var(--accent);
+}
+
+/* dúvidas frequentes */
+.faq {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: clamp(1.5rem, 6vw, 6rem);
+  padding: clamp(3rem, 6vw, 5rem) var(--gutter) clamp(5rem, 9vw, 8rem);
+}
+
+.faq__list {
+  border-top: 1px solid var(--line);
+}
+
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.9vw, 1.7rem);
+  line-height: 1.15;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary::after {
+  content: "+";
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1;
+  transition: transform 0.3s;
+}
+
+.faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.faq details p {
+  margin: 0;
+  padding-bottom: 1.25rem;
+  max-width: 58ch;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .faq {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* na última frase do celular o texto fica curto para não cobrir a forma */
+.hero--botao .beat__kicker {
+  display: none;
+}
+
+.hero--botao .beat__title {
+  font-size: clamp(1.5rem, 6.6vw, 1.9rem);
+  margin-bottom: 1rem;
 }

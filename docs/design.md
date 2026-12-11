@@ -54,7 +54,7 @@ Uma frase por vez, em Instrument Serif grande, à esquerda. Cada uma aparece num
 
 | Progresso | Momento do vídeo | Frase |
 |---|---|---|
-| 0 a 0,12 | forma opaca parada | Todo sorriso tem uma *forma natural.* (h1) |
+| 0 a 0,12 | forma opaca parada | Todo sorriso tem uma *forma natural.* (h2) |
 | 0,18 a 0,32 | clarão de luz à esquerda | A luz mostra o que pede *cuidado.* |
 | 0,39 a 0,57 | camada líquida cobrindo a forma | Cada camada no tom exato do *seu dente.* |
 | 0,63 a 0,76 | forma brilhante com fumaça | Brilho de porcelana, sem cara de *artificial.* |
@@ -72,16 +72,18 @@ As três etapas ficam em lista, ao lado da imagem, que ocupa a coluna da direita
 
 ## Ordem das seções
 
-1. Topo com o vídeo "brilho" guiado pela rolagem (400vh).
-2. Sobre o dentista: foto de consultório, texto, trajetória em lista curta e ficha com CRO, especialidades, unidades e pós-graduação. Vem logo depois do topo, para quem chega conhecer o doutor primeiro.
-3. Tratamentos em cinco cartões pequenos lado a lado (foto quadrada, número, título e texto curto), numa faixa com rolagem lateral e barra fina em `--accent` embaixo: lentes e facetas, clareamento, prótese e implantes, harmonização facial, lábios.
-4. Faixa em tela cheia com parallax (copo d'água com hortelã) e a frase "Saúde vem antes da estética".
-5. Como funciona: três etapas em lista, ao lado da imagem em tela cheia da coluna, em que a forma anima até a etapa ativa. As etapas se alternam sozinhas a cada 2 s; um clique escolhe a etapa e segura a alternância por 8 s.
-6. Resultados: seis fotos ilustrativas de sorrisos em grade (3 colunas no desktop, 2 no celular), com título e uma linha de legenda cada, e link para mais casos no perfil.
-7. Depoimentos: quatro textos ilustrativos, com a inicial e o procedimento.
-8. Unidades: duas unidades com endereço de exemplo, uma delas com foto de consultório.
-9. CTA final: fundo limpo tirado do próprio vídeo, sem o objeto; foto do dentista em PNG recortado, centralizada na metade esquerda, com a borda esquerda e a base sumindo em degradê; texto e botão à direita. No celular o texto vem em cima e a foto fecha a seção, centralizada.
-10. Rodapé com nome, CRO, especialidades e aviso de que resultados variam.
+1. Abertura: nome grande, foto recortada sobre um painel em arco, frase, quatro provas e o botão de agendar.
+2. Topo com o vídeo "brilho" guiado pela rolagem (400vh), com uma parada por frase.
+3. Sobre o Dr. Rafael: foto, texto curto e ficha, com a trajetória em lista.
+4. Resultados: seis fotos ilustrativas de sorrisos em grade (3 colunas no desktop, 2 no celular), com título e uma linha de legenda cada, e link para mais casos no perfil.
+5. Tratamentos em cinco cartões pequenos lado a lado (foto quadrada, número, título e texto curto), numa faixa com rolagem lateral e barra fina em `--accent` embaixo: lentes e facetas, clareamento, prótese e implantes, harmonização facial, lábios.
+6. Faixa de 62% da altura da tela com parallax (copo d'água com hortelã) e a frase "Saúde vem antes da estética".
+7. Como funciona: três etapas em lista, ao lado da imagem em tela cheia da coluna, em que a forma anima até a etapa ativa. As etapas se alternam sozinhas a cada 2 s; um clique escolhe a etapa e segura a alternância por 8 s.
+8. Depoimentos: quatro textos ilustrativos, com a inicial e o procedimento.
+9. Unidades: duas unidades com endereço de exemplo, uma delas com foto de consultório.
+10. Dúvidas frequentes: cinco perguntas em `<details>`.
+11. CTA final: fundo tirado do vídeo, sem o objeto, com o texto e o botão no centro. A foto do doutor saiu daqui e foi para a abertura.
+12. Rodapé com nome, CRO, especialidades e aviso de que resultados variam.
 
 ## Imagens de apoio
 
@@ -96,7 +98,7 @@ As três etapas ficam em lista, ao lado da imagem, que ocupa a coluna da direita
 
 ## Movimento
 
-Topo: a rolagem define o alvo, e a imagem chega até ele com suavização de 0,14 s e mistura entre quadros vizinhos, sem degrau nem salto. A página rola de forma nativa.
+Topo: a rolagem define o alvo, e a imagem chega até ele com suavização de 0,14 s e mistura entre quadros vizinhos, sem degrau nem salto. No computador cada gesto para numa frase inteira; no celular o botão Próximo ou o dedo passam as frases.
 
 Etapas: escolher uma etapa anima a forma do quadro atual até o da etapa, para a frente ou para trás (vídeo inteiro em 4,5 s, `power2.inOut`). Sem clique, a seção avança sozinha para a etapa seguinte 2 s depois de chegar em cada uma; depois de um clique, espera 8 s.
 

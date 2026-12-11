@@ -15,7 +15,9 @@ Este é o modelo base: mesma estrutura do site entregue, com dentista, textos, f
 | Resultados | seis fotos de sorrisos de banco de imagens, marcadas como ilustrativas | antes e depois reais, com autorização dos pacientes e dentro das regras do CFO |
 | Depoimentos | quatro textos ilustrativos | relatos reais com autorização, com inicial ou nome |
 | Unidades | "Centro" e "Zona Sul", endereços de exemplo, foto de banco de imagens | endereços, link exato do Google Maps e foto da clínica |
-| CTA final | recorte de banco de imagens (`public/img/doutor.webp` e `.png`) | recorte de uma foto do cliente (fundo liso ajuda) |
+| Abertura | nome, frase, quatro provas e recorte de banco de imagens (`public/img/doutor.webp` e `.png`) | dados reais e recorte de uma foto do cliente (fundo liso ajuda) |
+| Dúvidas frequentes | cinco respostas de exemplo | só o que o cliente confirmar |
+| `index.html`, `og:url` e `og:image` | `https://exemplo.com.br/` | endereço completo onde o site está no ar |
 | `src/main.ts` | `initWhatsApp("5500000000000", "Dr. Rafael")` | número com DDI e DDD, e como o cliente quer ser chamado na mensagem |
 | `index.html`, links `data-cta` | link com o número `5500000000000` e "Olá, Dr. Rafael!" | o mesmo link com o número real (vale quando o JS não roda) |
 | `tests/e2e/site.spec.ts` e `tests/unit/whatsapp.test.ts` | número e nome do modelo | número e nome do cliente |

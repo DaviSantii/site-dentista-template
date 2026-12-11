@@ -3,7 +3,8 @@ import {
   coverRect,
   widthRect,
   loadOrder,
-  nearestLoaded,
+  indiceMaisProximo,
+  paraDescartar,
   frameSrc,
   approach,
   blendPair,
@@ -31,7 +32,15 @@ describe("sequência do topo", () => {
   });
 
   it("usa o vizinho carregado mais próximo", () => {
-    expect(nearestLoaded(3, [undefined, "a", undefined, undefined, "b"])).toBe("b");
+    const tem = (i: number) => [1, 4].includes(i);
+    expect(indiceMaisProximo(3, 5, tem)).toBe(4);
+    expect(indiceMaisProximo(0, 5, tem)).toBe(1);
+    expect(indiceMaisProximo(2, 5, () => false)).toBe(-1);
+  });
+
+  it("tira da memória os quadros mais distantes do atual", () => {
+    expect(paraDescartar([1, 2, 3], 2, 4)).toEqual([]);
+    expect(paraDescartar([0, 10, 11, 12, 50], 11, 3).sort((a, b) => a - b)).toEqual([0, 50]);
   });
 
   it("monta o caminho do quadro a partir de 0001", () => {

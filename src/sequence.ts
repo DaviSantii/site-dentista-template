@@ -36,12 +36,21 @@ export function loadOrder(n: number): number[] {
   return order;
 }
 
-export function nearestLoaded<T>(index: number, frames: (T | undefined)[]): T | undefined {
-  for (let d = 0; d < frames.length; d++) {
-    if (frames[index - d]) return frames[index - d];
-    if (frames[index + d]) return frames[index + d];
+/** Índice do quadro mais próximo que satisfaz o teste, ou -1. */
+export function indiceMaisProximo(index: number, total: number, tem: (i: number) => boolean): number {
+  for (let d = 0; d < total; d++) {
+    if (index - d >= 0 && tem(index - d)) return index - d;
+    if (index + d < total && tem(index + d)) return index + d;
   }
-  return undefined;
+  return -1;
+}
+
+/** Quadros descompactados que devem sair da memória: os mais distantes da posição atual. */
+export function paraDescartar(decodificados: number[], atual: number, limite: number): number[] {
+  if (decodificados.length <= limite) return [];
+  return [...decodificados]
+    .sort((a, b) => Math.abs(b - atual) - Math.abs(a - atual))
+    .slice(0, decodificados.length - limite);
 }
 
 export function frameSrc(name: string, variant: "desktop" | "mobile", i: number): string {
@@ -74,6 +83,8 @@ type PlayerOptions = {
   focusX?: number;
   anchorY?: number;
   fill?: string;
+  /** quantos quadros ficam descompactados ao mesmo tempo; os outros ficam compactados (webp) */
+  maxDecodificados?: number;
   startAfter?: Promise<unknown>;
   onFirstFrame?: () => void;
 };
@@ -84,7 +95,14 @@ type PlayerOptions = {
  */
 export function createFramePlayer(o: PlayerOptions) {
   const ctx = o.canvas.getContext("2d", { alpha: false })!;
-  const frames: (ImageBitmap | undefined)[] = new Array(o.frameCount);
+  // os 190 quadros descompactados passam de 340 MB por vídeo e o iPhone fecha a aba;
+  // por isso só os arquivos compactados ficam todos guardados
+  const blobs: (Blob | undefined)[] = new Array(o.frameCount);
+  const prontos = new Map<number, ImageBitmap>();
+  const decodificando = new Set<number>();
+  const limite = o.maxDecodificados ?? 24;
+  let direcao = 1;
+  let primeiro = true;
   const fill = o.fill ?? "#000";
   let pos = 0;
   let queued = false;
@@ -99,8 +117,14 @@ export function createFramePlayer(o: PlayerOptions) {
   const draw = () => {
     queued = false;
     const { a, b, t } = blendPair(pos, o.frameCount);
-    const fa = frames[a] ?? nearestLoaded(a, frames);
-    if (!fa) return;
+    const alvo = indiceMaisProximo(a, o.frameCount, (i) => !!blobs[i]);
+    if (alvo < 0) return;
+    // garante o quadro atual e os próximos na direção do movimento
+    for (let k = 0; k <= 4; k++) descompactar(alvo + k * direcao);
+    if (b === alvo + 1) descompactar(b);
+    const perto = indiceMaisProximo(a, o.frameCount, (i) => prontos.has(i));
+    if (perto < 0) return;
+    const fa = prontos.get(perto)!;
     const { width: cw, height: ch } = o.canvas;
     const r = placement(fa);
     if (o.mode() === "width") {
@@ -115,12 +139,32 @@ export function createFramePlayer(o: PlayerOptions) {
     }
     ctx.globalAlpha = 1;
     ctx.drawImage(fa, r.x, r.y, r.w, r.h);
-    const fb = frames[b];
-    if (t > 0 && fb) {
+    const fb = prontos.get(b);
+    if (t > 0 && fb && perto === a) {
       ctx.globalAlpha = t;
       ctx.drawImage(fb, r.x, r.y, r.w, r.h);
       ctx.globalAlpha = 1;
     }
+    if (primeiro) {
+      primeiro = false;
+      o.onFirstFrame?.();
+    }
+  };
+  const descompactar = (i: number) => {
+    const blob = blobs[i];
+    if (!blob || prontos.has(i) || decodificando.has(i)) return;
+    decodificando.add(i);
+    createImageBitmap(blob)
+      .then((bmp) => {
+        prontos.set(i, bmp);
+        for (const k of paraDescartar([...prontos.keys()], pos, limite)) {
+          prontos.get(k)!.close();
+          prontos.delete(k);
+        }
+        if (Math.abs(i - pos) < 8) requestDraw();
+      })
+      .catch(() => {})
+      .finally(() => decodificando.delete(i));
   };
   const requestDraw = () => {
     if (!queued) {
@@ -147,9 +191,8 @@ export function createFramePlayer(o: PlayerOptions) {
       try {
         const res = await fetch(o.src(i));
         if (!res.ok) throw new Error(String(res.status));
-        frames[i] = await createImageBitmap(await res.blob());
-        if (i === 0) o.onFirstFrame?.();
-        if (Math.abs(i - pos) < 3) requestDraw();
+        blobs[i] = await res.blob();
+        if (Math.abs(i - pos) < 8) requestDraw();
       } catch {
         // quadro ausente: o vizinho carregado mais próximo cobre a falha
       }
@@ -162,6 +205,7 @@ export function createFramePlayer(o: PlayerOptions) {
 
   return {
     done,
+    decodificados: () => prontos.size,
     get pos() {
       return pos;
     },
@@ -169,6 +213,7 @@ export function createFramePlayer(o: PlayerOptions) {
     setPos(p: number) {
       p = Math.min(o.frameCount - 1, Math.max(0, p));
       if (p === pos) return;
+      direcao = p > pos ? 1 : -1;
       pos = p;
       requestDraw();
     },
@@ -180,6 +225,8 @@ type ScrollOptions = PlayerOptions & {
   section: HTMLElement;
   /** tempo de suavização em segundos: quanto maior, mais macio e mais atrasado em relação à rolagem */
   smoothing?: number;
+  /** o progresso vem de setProgress (celular), sem ligação com a rolagem */
+  manual?: boolean;
   /** recebe o progresso já suavizado (0 a 1), para o texto andar junto com a imagem */
   onRender?: (p: number) => void;
 };
@@ -210,15 +257,22 @@ export function initScrollSequence(o: ScrollOptions) {
     }
   };
 
-  ScrollTrigger.create({
-    trigger: o.section,
-    start: "top top",
-    end: "bottom bottom",
-    onUpdate: (self) => {
-      target = self.progress * last;
-      if (!raf) raf = requestAnimationFrame(loop);
-    },
-  });
+  if (!o.manual) {
+    ScrollTrigger.create({
+      trigger: o.section,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: (self) => {
+        target = self.progress * last;
+        if (!raf) raf = requestAnimationFrame(loop);
+      },
+    });
+  }
 
-  return { done: player.done };
+  const setProgress = (p: number) => {
+    player.setPos(p * last);
+    o.onRender?.(p);
+  };
+
+  return { done: player.done, decodificados: player.decodificados, setProgress };
 }

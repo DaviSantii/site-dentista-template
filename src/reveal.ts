@@ -1,5 +1,4 @@
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export function initReveals(reduce: boolean) {
   if (reduce) return;
@@ -24,16 +23,5 @@ export function initReveals(reduce: boolean) {
         scrollTrigger: { trigger: img.closest("section"), start: "top bottom", end: "bottom top", scrub: true },
       },
     );
-  }
-
-  const topbar = document.querySelector<HTMLElement>("[data-topbar]");
-  const hero = document.querySelector<HTMLElement>("#topo");
-  if (topbar && hero) {
-    ScrollTrigger.create({
-      trigger: hero,
-      start: "bottom 80px",
-      onEnter: () => topbar.classList.add("is-solid"),
-      onLeaveBack: () => topbar.classList.remove("is-solid"),
-    });
   }
 }

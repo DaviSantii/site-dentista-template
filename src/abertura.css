@@ -1,0 +1,307 @@
+/* Abertura com a profissional */
+.abertura {
+  --ab-painel: radial-gradient(80% 60% at 55% 34%, #e3d8c8 0%, #cdbda6 60%, #bba98f 100%);
+  --foto-r: 0.748;
+  /* a base da foto se desfaz em degradê: os 22% de baixo ficam para fora da tela */
+  --foto-h: min(106svh, 60vw);
+  --foto-w: calc(var(--foto-h) * var(--foto-r));
+  --ab-nome: min(14vw, 24svh);
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6.4rem var(--gutter) 2.2rem;
+}
+
+.abertura__painel {
+  position: absolute;
+  z-index: -2;
+  inset: 13svh 0 0 auto;
+  width: calc(var(--foto-w) * 0.98);
+  overflow: hidden;
+  background: var(--ab-painel);
+  border-radius: 100vw 0 0 0;
+}
+
+.abertura__titulo {
+  margin: 0;
+  font-weight: 400;
+}
+
+.abertura__kicker {
+  display: block;
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.abertura__nome {
+  display: block;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--ab-peso, 400);
+  font-size: var(--ab-nome);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.abertura__nome > span {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.1em 0.05em 0.04em;
+  margin-left: -0.06em;
+}
+
+.abertura__nome > span > span {
+  display: block;
+}
+
+.abertura__foto {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: calc(var(--foto-h) * -0.22);
+  height: var(--foto-h);
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+}
+
+.abertura__base {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100vw - var(--gutter) * 2 - var(--foto-w));
+}
+
+.abertura__chamada {
+  margin-bottom: min(1.6rem, 2.6svh);
+}
+
+.abertura__frase {
+  margin: 0 0 min(1.2rem, 2svh);
+  max-width: 34ch;
+  text-wrap: balance;
+  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+  line-height: 1.35;
+}
+
+.abertura__frase strong {
+  font-weight: 600;
+}
+
+.abertura__provas {
+  list-style: none;
+  margin: 0;
+  padding: min(1.4rem, 2.4svh) 0 0;
+  border-top: 2px solid var(--accent);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: min(1.3rem, 2.2svh) 1.75rem;
+}
+
+.abertura__provas strong {
+  display: block;
+  font-weight: 600;
+  font-size: min(1.35rem, 2.7svh, 1.75vw);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.abertura__provas span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: min(1rem, 2svh);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .abertura {
+    --foto-h: 64svh;
+    --ab-nome: min(16vw, 17svh);
+  }
+  .abertura__painel {
+    top: 22svh;
+    bottom: 30svh;
+    overflow: hidden;
+  }
+  .abertura__foto {
+    bottom: calc(30svh - var(--foto-h) * 0.22);
+  }
+  .abertura__base {
+    max-width: none;
+    padding-top: 1.4rem;
+    min-height: 28svh;
+  }
+  .abertura__chamada {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .abertura__frase {
+    margin: 0;
+  }
+  .abertura__provas strong {
+    font-size: min(1.2rem, 2.4svh);
+  }
+}
+
+@media (max-width: 900px) {
+  .abertura {
+    --tela: var(--altura-tela, 100svh);
+    --foto-h: calc(var(--tela) * 0.66);
+    --ab-nome: min(19.5vw, calc(var(--tela) * 0.122));
+    height: var(--tela);
+    min-height: 0;
+    padding: 5.4rem 1.25rem 1.25rem;
+  }
+  .abertura__kicker {
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.35rem;
+  }
+  .abertura__painel {
+    inset: calc(var(--tela) * 0.3) 0 0 auto;
+    width: 82vw;
+  }
+  .abertura__foto {
+    right: auto;
+    left: calc(68vw - var(--foto-w) * 0.5);
+    bottom: auto;
+    top: calc(var(--tela) * 0.33);
+  }
+  /* a cor do fundo sobe por cima da foto para o texto ficar legível */
+  .abertura::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: auto 0 0 0;
+    height: min(49%, 21rem);
+    background: linear-gradient(to top, var(--bg) 84%, transparent);
+    pointer-events: none;
+  }
+  .abertura__base {
+    max-width: none;
+  }
+  .abertura__chamada {
+    margin: 0;
+  }
+  .abertura__frase {
+    margin: 0;
+    max-width: none;
+    font-size: 0.95rem;
+  }
+  /* o botão fica no pé da tela, ao lado da bolinha do WhatsApp */
+  .abertura__chamada .btn {
+    position: absolute;
+    left: 0;
+    right: calc(56px + 0.75rem);
+    bottom: 0;
+    min-height: 56px;
+    padding-block: 0;
+  }
+  .abertura__provas {
+    margin: 0.7rem 0 calc(56px + 0.9rem);
+    padding-top: 0.7rem;
+    gap: 0.5rem 1rem;
+  }
+  .abertura__provas strong {
+    font-size: 0.95rem;
+  }
+  .abertura__provas span {
+    margin-top: 0.1rem;
+    font-size: 0.74rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+}
+
+/* tablet em pé */
+@media (min-width: 600px) and (max-width: 900px) {
+  .abertura__frase {
+    font-size: 1.25rem;
+  }
+  .abertura__provas strong {
+    font-size: 1.2rem;
+  }
+  .abertura__provas span {
+    font-size: 0.95rem;
+  }
+  .abertura::after {
+    height: 24rem;
+  }
+}
+
+/* notebook baixo: a frase e o botão dividem a linha */
+@media (min-width: 1101px) and (max-height: 720px) {
+  .abertura {
+    --ab-nome: min(12vw, 21svh);
+    padding: 5.4rem var(--gutter) 1.4rem;
+  }
+  .abertura__chamada {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .abertura__frase {
+    margin: 0;
+  }
+  .abertura__chamada .btn {
+    flex: 0 0 auto;
+    padding: 0.8rem 1.3rem;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 620px) {
+  .abertura {
+    --ab-nome: min(21vw, calc(var(--tela) * 0.115));
+  }
+  .abertura__foto {
+    top: calc(var(--tela) * 0.33);
+  }
+  .abertura__provas span {
+    display: none;
+  }
+  .abertura::after {
+    height: 46%;
+  }
+}
+
+@media (max-width: 374px) {
+  .abertura__frase {
+    font-size: 0.86rem;
+  }
+  .abertura__provas strong {
+    font-size: 0.86rem;
+  }
+  .abertura__provas span {
+    font-size: 0.68rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .abertura__nome > span > span { animation: nome-sobe 1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+  .abertura__nome > span + span > span { animation-delay: 0.2s; }
+  .abertura__foto { animation: foto-entra 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+  .abertura__painel { animation: painel-entra 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .abertura__frase,
+  .abertura__chamada .btn,
+  .abertura__provas li { animation: prova-entra 0.7s ease 0.7s both; }
+  .abertura__provas li:nth-child(2) { animation-delay: 0.8s; }
+  .abertura__provas li:nth-child(3) { animation-delay: 0.9s; }
+  .abertura__provas li:nth-child(4) { animation-delay: 1s; }
+}
+
+@keyframes nome-sobe { from { transform: translateY(105%); } }
+@keyframes foto-entra { from { opacity: 0; transform: translateY(4%); } }
+@keyframes painel-entra { from { transform: translateX(100%); } }
+@keyframes prova-entra { from { opacity: 0; translate: 0 14px; } }

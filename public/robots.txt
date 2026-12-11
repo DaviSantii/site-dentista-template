@@ -1,2 +1,8 @@
+# a prévia do link em WhatsApp, Facebook e X fica liberada
+User-agent: facebookexternalhit
+User-agent: WhatsApp
+User-agent: Twitterbot
+Allow: /
+
 User-agent: *
 Disallow: /

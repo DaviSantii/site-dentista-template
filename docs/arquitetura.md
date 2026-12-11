@@ -10,7 +10,10 @@ src/main.ts                 monta o topo, as etapas e as entradas
 src/sequence.ts             quadros num canvas: desenho com mistura (createFramePlayer) e controle pela rolagem do topo
 src/beats.ts                frases do topo conforme o progresso
 src/steps.ts                etapas clicáveis e alternância automática, animando a forma até o quadro de cada etapa
-src/reveal.ts               entradas, parallax, cabeçalho
+src/topo.ts                 abertura, paradas da rolagem, pílula e âncoras
+src/passos.ts               paradas do topo e regras dos gestos
+src/reveal.ts               entradas e parallax
+src/abertura.css            primeira tela
 src/styles.css              tokens e layout
 scripts/extrair-quadros.sh  quadros WebP do topo e das etapas
 scripts/extrair-etapas.sh   imagens paradas das etapas (reserva e movimento reduzido)
@@ -29,6 +32,7 @@ A animação passou por cinco versões antes da atual, todas validadas e descart
 5. Etapas com três imagens paradas num quadro, trocando com fade. Sem corte nem degradê, mas a troca de foto não mostrava a transformação.
 6. Etapas com os quadros do vídeo num canvas dentro de um quadro 4:5: o clique anima a forma até o quadro da etapa. A animação ficou; o quadro pequeno não.
 7. Atual: topo igual ao 4; etapas com a animação do 6, e a imagem volta a ocupar a coluna inteira até a borda da tela, fundida ao fundo da página na borda esquerda.
+8. Depois: o topo da versão 7 ganhou paradas, uma por frase. A trava da versão 1 vinha de ligar a rolagem direto aos quadros; aqui a suavização e a mistura de quadros continuam iguais.
 
 ## Topo: rolagem suavizada
 
@@ -41,7 +45,7 @@ O vídeo "brilho" (7,93 s, 24 fps) foi extraído inteiro: 190 quadros, sem pular
 
 A rolagem não desenha nada diretamente. O ScrollTrigger só atualiza o alvo (posição do quadro, fracionária). Um laço de `requestAnimationFrame` próprio leva a posição atual até o alvo com aproximação exponencial (`approach`, constante de 0,14 s, independente da taxa de quadros da tela) e para quando chega. A cada passo, `blendPair` desenha o quadro inteiro de baixo e o seguinte por cima com opacidade igual à parte fracionária, então a imagem anda sem degrau mesmo com rolagem lenta. Um giro brusco da roda vira movimento contínuo em vez de salto. As frases do topo usam o mesmo progresso suavizado, então texto e imagem andam juntos.
 
-A página rola de forma nativa (sem Lenis). A seção do topo tem 400vh, com a imagem presa no alto (`position: sticky`).
+A seção do vídeo tem 400vh, com a imagem presa no alto (`position: sticky`), e a rolagem usa Lenis só para parar em cada frase. Ver "Abertura e navegação".
 
 O botão do WhatsApp da última frase recebe clique quando está visível: `applyBeats` liga `pointer-events` só quando a opacidade passa de 0,6, e o container das frases não bloqueia cliques.
 
@@ -104,3 +108,19 @@ Na Cloudflare Pages o cabeçalho vem de `public/_headers`; na Vercel, de `vercel
 ## Auditoria de desempenho
 
 No site entregue com esta mesma estrutura, o Lighthouse deu 92 de desempenho no celular e 99 no desktop. Rode de novo em cada cliente, porque as fotos dele mudam o peso.
+
+## Abertura e navegação
+
+A primeira tela (`#inicio`, estilos em `src/abertura.css`) apresenta a pessoa antes do vídeo e ocupa exatamente a altura visível. O `h1` fica nela; a primeira frase do vídeo é `h2`.
+
+`src/topo.ts` cuida da rolagem com Lenis: no computador cada gesto leva à próxima parada (abertura, frases do vídeo, resto da página), um gesto feito durante a animação fica guardado e a inércia do trackpad não conta como gesto novo (`ehNovoGesto`). No celular a abertura e o vídeo têm uma tela cada, com altura em `--altura-tela`, remedida só com a página no início; o dedo passa as frases junto com o botão Próximo (`arrasteConclui`). Com movimento reduzido nada disso é ligado.
+
+O cabeçalho é uma pílula (`initPilula`): transparente no topo, com fundo depois dele até o fim da página. Abaixo de 1100 px o nome fica parado e as seções deslizam dentro de um trilho.
+
+## Memória dos quadros
+
+Os quadros baixados ficam guardados compactados (Blob). Só 16 no celular e 24 no computador ficam descompactados por vídeo; os mais distantes da posição atual são liberados com `close()` (`paraDescartar`). Com todos descompactados o iPhone pode fechar a aba por falta de memória.
+
+## Prévia do link
+
+`og:image` e `og:url` usam o endereço completo, e o `robots.txt` libera só `facebookexternalhit`, `WhatsApp` e `Twitterbot`; os buscadores continuam bloqueados.
