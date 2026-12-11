@@ -157,7 +157,9 @@
 @media (max-width: 900px) {
   .abertura {
     --tela: var(--altura-tela, 100svh);
-    --foto-h: calc(var(--tela) * 0.66);
+    --foto-h: calc(var(--tela) * 0.64);
+    /* a foto começa logo abaixo do nome */
+    --foto-topo: calc(6.6rem + var(--ab-nome) * 1.65);
     --ab-nome: min(19.5vw, calc(var(--tela) * 0.122));
     height: var(--tela);
     min-height: 0;
@@ -169,27 +171,26 @@
     margin-bottom: 0.35rem;
   }
   .abertura__painel {
-    inset: calc(var(--tela) * 0.3) 0 0 auto;
+    inset: calc(var(--foto-topo) - 1.5rem) 0 0 auto;
     width: 82vw;
   }
   .abertura__foto {
     right: auto;
     left: calc(68vw - var(--foto-w) * 0.5);
     bottom: auto;
-    top: calc(var(--tela) * 0.33);
-  }
-  /* a cor do fundo sobe por cima da foto para o texto ficar legível */
-  .abertura::after {
-    content: "";
-    position: absolute;
-    z-index: 0;
-    inset: auto 0 0 0;
-    height: min(49%, 21rem);
-    background: linear-gradient(to top, var(--bg) 84%, transparent);
-    pointer-events: none;
+    top: var(--foto-topo);
   }
   .abertura__base {
     max-width: none;
+  }
+  /* a cor do fundo acompanha a altura do texto e se desfaz logo acima dele, para não esconder a foto */
+  .abertura__base::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -3.25rem -1.25rem -1.25rem;
+    background: linear-gradient(to bottom, transparent, var(--bg) 3rem);
+    pointer-events: none;
   }
   .abertura__chamada {
     margin: 0;
@@ -235,9 +236,6 @@
   .abertura__provas span {
     font-size: 0.95rem;
   }
-  .abertura::after {
-    height: 24rem;
-  }
 }
 
 /* notebook baixo: a frase e o botão dividem a linha */
@@ -265,14 +263,8 @@
   .abertura {
     --ab-nome: min(21vw, calc(var(--tela) * 0.115));
   }
-  .abertura__foto {
-    top: calc(var(--tela) * 0.33);
-  }
   .abertura__provas span {
     display: none;
-  }
-  .abertura::after {
-    height: 46%;
   }
 }
 
